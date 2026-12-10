@@ -46,13 +46,12 @@ def checked_snapshot(db, release):
 def publish(db, revision, expected, actor, reason="publish", target=None):
     previous = require_generation(db, expected)
     get(db, revision)
-    if target is None:
-        records = rows_at_head(db)
-    else:
-        template = checked_snapshot(db, get_release(db, target))
-        current_by_id = {key: (seq, body) for key, seq, body in rows_at_head(db)}
-        # A new value, ACL or withdrawal supersedes the historical value even during rollback.
-        records = [(key, *current_by_id[key]) for key, _, _ in template if key in current_by_id]
+    if target is not None:
+        # Switching back anchors on an intact historical roster, but the live record
+        # state supersedes it: current values, records added after the target (such as
+        # renumbered tickets) and withdrawals are all kept in the new snapshot.
+        checked_snapshot(db, get_release(db, target))
+    records = rows_at_head(db)
     signature = snapshot_digest(records)
     high_water = change_number(db)
     if previous and reason == "publish" and all(
