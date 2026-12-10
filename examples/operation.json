@@ -1,0 +1,11 @@
+{
+  "command": "revise_partner_calendar",
+  "payload": {
+    "partner": "SV-21",
+    "partner_revision": 1,
+    "day": 43,
+    "minutes": 80,
+    "reason": "Desk reduces intake for staff coverage"
+  },
+  "expected_generation": 1
+}
